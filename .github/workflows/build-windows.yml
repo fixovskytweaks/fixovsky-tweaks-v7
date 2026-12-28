@@ -1,0 +1,45 @@
+name: Build Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Test tweak logic
+        run: cargo test --manifest-path crates/tweak-core/Cargo.toml
+
+      # Accounts are off for now, so no Supabase variables are needed.
+      # When they return, add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
+      # (public-safe values only; secrets never go here).
+      - name: Build installer
+        run: npx tauri build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixovsky-tweaks-windows
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/fixovsky-tweaks.exe
+          if-no-files-found: error
