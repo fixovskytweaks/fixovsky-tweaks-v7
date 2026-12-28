@@ -1,0 +1,9 @@
+[package]
+name = "tweak-core"
+version = "0.1.0"
+edition = "2021"
+description = "Registry tweak logic for Fixovsky Tweaks. No Windows-specific code."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
